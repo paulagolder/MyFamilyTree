@@ -243,7 +243,9 @@ over. The file's own numbers (`@I12@`, without the @s) stand for the people, so 
 across exports only if the program keeps them (Gramps and Ancestry do). Dates are read as GEDCOM
 writes them (`3 MAR 1923`, `ABT`, `BEF`, `AFT`, `EST`, `CAL`, `BET … AND`, `FROM … TO`) and as
 programs and people stretch it (`abt 1841`, `January 1850`, `1st July 1795`, `aug 30 1842`); one it
-can't read, such as `14/08/1763` (day or month first?), shows as written. The character set is
+can't read, such as `14/08/1763` (day or month first?), shows as written. GEDCOM 5.5, 5.5.1 and 7
+(FamilySearch's) are all read, with their calendars (`@#DJULIAN@`, `JULIAN`); a zipped GEDZIP
+(`.gdz`) isn't. The character set is
 UTF-8, UTF-16, ANSEL (old files: its accents put onto their letters) or Windows's. A file is read
 once and kept until it changes (about 40 ms for 1,000 people). A Gramps tree exported by Gramps
 as GEDCOM gives the same people, dates and families as the tree read directly.

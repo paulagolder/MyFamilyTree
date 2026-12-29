@@ -355,7 +355,8 @@ def ged_day(text):
 
 def ged_date(value):
     """A GEDCOM date as the chart has it ({"date": text, "order"}), its own text if it can't be read."""
-    value = re.sub(r"@#D[^@]*@", "", value or "").strip()
+    value = re.sub(r"@#D[^@]*@", "", value or "")                         # GEDCOM 5.5's calendars,
+    value = re.sub(r"\b(GREGORIAN|JULIAN|FRENCH_R|HEBREW)\b", "", value).strip()  # and GEDCOM 7's
     text = re.sub(r"\s*\(.*\)\s*", " ", value).strip()        # INT 1850 (about then): the date
     if not text:
         return {"date": value.strip("()"), "order": 0} if value else None
