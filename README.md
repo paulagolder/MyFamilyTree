@@ -9,12 +9,14 @@ who married or a line that goes up before it comes down. You choose who's on the
 it draws a box for each person with their name and dates, and lines to their husbands, wives
 and children.
 
-![Queen Elizabeth II and Prince Philip, both great-great-grandchildren of Queen Victoria](docs/example-chart.png)
+![Queen Elizabeth II and Prince Philip, related through Queen Victoria and through Christian IX of Denmark](docs/related-twice.png)
 
-*Queen Elizabeth II and Prince Philip were third cousins: both were great-great-grandchildren of
-Queen Victoria, Elizabeth through King Edward VII and Philip through Princess Alice. The chart is
-drawn from [`docs/royal-cousins.ged`](docs/royal-cousins.ged), an example GEDCOM file to try it
-with.*
+*Queen Elizabeth II and Prince Philip were related twice: third cousins, both great-great-grandchildren
+of Queen Victoria (Elizabeth through King Edward VII, Philip through Princess Alice), and second
+cousins once removed through King Christian IX of Denmark, whose children Queen Alexandra and King
+George I of Greece were Elizabeth's great-grandmother and Philip's grandfather. The chart is drawn
+from [`docs/royal-cousins.ged`](docs/royal-cousins.ged), an example GEDCOM file to try it with; the
+[wiki](https://github.com/paulagolder/MyFamilyTree/wiki) shows how, step by step.*
 
 ## Your family stays with you
 
