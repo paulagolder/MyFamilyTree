@@ -254,6 +254,11 @@ as GEDCOM gives the same people, dates and families as the tree read directly.
 
 MIT: free for anyone to use, change and share, as [LICENSE](LICENSE) says.
 
+## Contributing
+
+Problems, ideas and changes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please keep your
+own family out of issues and pull requests: they're public.
+
 ## Stress test
 
     node tests/stress.mjs [per tree] [rounds]
