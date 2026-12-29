@@ -100,6 +100,10 @@ function years(p) {
 }
 const plain = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+// What a request to tree.py gives if it has stopped (its window closed): null, and this said
+const STOPPED = "MyFamilyTree-Browser isn't answering: is it still running? Start it again and reload this page.";
+const ask = (url, options) => fetch(url, options).catch(() => null);
+
 // ---- choosing ----
 
 async function loadTrees() {
@@ -122,7 +126,8 @@ async function loadTrees() {
 
 // A family tree, with a chart in it (saved by name, or as it was at the last visit), or none
 async function loadTree(id, chart) {
-  const r = await fetch("/api/tree?id=" + encodeURIComponent(id));
+  const r = await ask("/api/tree?id=" + encodeURIComponent(id));
+  if (!r) { alert(STOPPED); if (treeId) $("trees").value = treeId; return; }
   if (!r.ok) {                               // say so, and leave the chart that was there
     const why = (await r.json().catch(() => ({}))).error ?? "it couldn't be read";
     alert(`That family tree couldn't be opened: ${why}.`);
@@ -317,9 +322,9 @@ async function saveChart() {
   const name = $("chartName").value.trim();
   if (!name) { $("chartName").focus(); $("chartNote").textContent = "Give the chart a name first"; return; }
   if (name !== chartName && charts.some(c => c.name === name) && !confirm(`Replace the saved chart “${name}”?`)) return;
-  const r = await fetch("/api/charts", { method: "POST", headers: { "Content-Type": "application/json" },
+  const r = await ask("/api/charts", { method: "POST", headers: { "Content-Type": "application/json" },
                                           body: JSON.stringify({ ...chartNow(), name }) });
-  if (!r.ok) { $("chartNote").textContent = "It couldn't be saved"; return; }
+  if (!r?.ok) { $("chartNote").textContent = r ? "It couldn't be saved" : STOPPED; return; }
   const chart = await r.json();
   charts = [...charts.filter(c => c.name !== name), chart].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
   chartName = name;
@@ -329,8 +334,8 @@ async function saveChart() {
 
 async function deleteChart() {
   if (!chartName || !confirm(`Delete the saved chart “${chartName}”? The chart stays on the screen until you change it.`)) return;
-  const r = await fetch("/api/charts?name=" + encodeURIComponent(chartName), { method: "DELETE" });
-  if (!r.ok) { $("chartNote").textContent = "It couldn't be deleted"; return; }
+  const r = await ask("/api/charts?name=" + encodeURIComponent(chartName), { method: "DELETE" });
+  if (!r?.ok) { $("chartNote").textContent = r ? "It couldn't be deleted" : STOPPED; return; }
   charts = charts.filter(c => c.name !== chartName);
   chartName = "";
   showCharts();
@@ -1308,8 +1313,8 @@ function savePicture() {
     canvas.height = Math.round(clean.height * s);
     canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
     canvas.toBlob(async blob => {
-      const r = await fetch("/api/picture?name=" + encodeURIComponent(name), { method: "POST", body: blob }).catch(() => null);
-      alert(r?.ok ? `The picture is saved as\n${(await r.json()).path}` : "The picture couldn't be saved.");
+      const r = await ask("/api/picture?name=" + encodeURIComponent(name), { method: "POST", body: blob });
+      alert(r?.ok ? `The picture is saved as\n${(await r.json()).path}` : r ? "The picture couldn't be saved." : STOPPED);
     }, "image/png");
   };
   image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(clean.svg);
@@ -1350,7 +1355,9 @@ function infoMenu(show) {
 // the heading named, if any
 async function showHelp(at) {
   infoMenu(false);
-  const text = await (await fetch("/help.txt")).text();
+  const r = await ask("/help.txt");
+  if (!r) return alert(STOPPED);
+  const text = await r.text();
   const parts = [];
   let list = null;
   for (const line of text.split("\n")) {
@@ -1378,7 +1385,9 @@ async function showHelp(at) {
 let aboutText = "";
 async function showAbout() {
   infoMenu(false);
-  const facts = await (await fetch("/api/about")).json();
+  const r = await ask("/api/about");
+  if (!r) return alert(STOPPED);
+  const facts = await r.json();
   const [version, released] = facts.map(f => f[1]);
   $("aboutTitle").textContent = `MyFamilyTree-Browser ${version} (${released})`;
   $("aboutFacts").replaceChildren(...facts.map(([name, value]) =>
