@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyFamilyTree</title>
+<link rel="stylesheet" href="tree.css">
+<link rel="icon" href="myfamilytree.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <h1>MyFamilyTree</h1>
+    <label class="field">Saved charts
+      <select id="charts"></select>
+    </label>
+
+    <label class="field">Family tree
+      <select id="trees"></select>
+    </label>
+
+    <label class="field">Key person
+      <input type="search" id="find" placeholder="Type a name" autocomplete="off">
+    </label>
+    <div class="found" id="found" hidden></div>
+
+    <div id="choosing" hidden>
+      <div class="gens">
+        <button type="button" id="openAll">Show descendants of key person</button>
+        <button type="button" id="resetMoves" disabled>Reset positions</button>
+        <button type="button" id="clearChart">Clear back to key person</button>
+      </div>
+      <p class="hint">How to open, leave out and move people on the chart: <a href="#" data-help="Opening and closing">see Help</a>.</p>
+
+      <details class="look" id="look">
+        <summary>Title and commentary</summary>
+        <label class="field">Title
+          <input type="text" id="lookTitle" autocomplete="off">
+        </label>
+        <div class="styles">
+          <select id="titleSize" aria-label="Size of the title"><option value="small">Small</option><option value="normal">Normal size</option><option value="large">Large</option></select>
+          <select id="titleAlign" aria-label="Where the title goes"><option value="left">On the left</option><option value="centre">Centred</option></select>
+        </div>
+        <label class="field">Commentary below the chart
+          <textarea id="lookText" rows="6" placeholder="None yet"></textarea>
+        </label>
+        <div class="styles">
+          <select id="textSize" aria-label="Size of the commentary"><option value="small">Small</option><option value="normal">Normal size</option><option value="large">Large</option></select>
+          <select id="textAlign" aria-label="Where the commentary goes"><option value="left">On the left</option><option value="centre">Centred</option></select>
+        </div>
+        <label class="check"><input type="checkbox" id="lookSource"> Show the source at the foot</label>
+        <p class="hint">Written in Markdown, as in a README: <a href="#" data-help="Title and commentary">see Help</a>.</p>
+      </details>
+
+      <div class="field">Save this chart as
+        <div class="row">
+          <input type="text" id="chartName" placeholder="A name for this chart" autocomplete="off">
+          <button type="button" id="saveChart">Save</button>
+        </div>
+        <div class="row">
+          <span class="note" id="chartNote"></span>
+          <button type="button" class="quiet" id="deleteChart" hidden>Delete this saved chart</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="chart-side">
+    <div class="tools">
+      <span class="count" id="count"></span>
+      <span class="spacer"></span>
+      <button type="button" id="smaller" title="Smaller">−</button>
+      <button type="button" id="fit">Fit</button>
+      <button type="button" id="bigger" title="Bigger">+</button>
+      <button type="button" id="save">Save picture</button>
+      <button type="button" id="print">Print</button>
+      <span class="info">
+        <button type="button" id="infoButton" aria-haspopup="menu" aria-expanded="false">Info ▾</button>
+        <span class="menu" id="infoMenu" role="menu" hidden>
+          <button type="button" role="menuitem" id="helpButton">Help <small>F1</small></button>
+          <button type="button" role="menuitem" id="aboutButton">About MyFamilyTree-Browser</button>
+        </span>
+      </span>
+    </div>
+    <p class="empty" id="empty">Choose the key person, whose family the chart shows: type part of their name on the left.</p>
+    <div class="chart" id="chart"></div>
+  </main>
+</div>
+<dialog id="help" class="window">
+  <div class="text" id="helpText"></div>
+  <div class="buttons"><button type="button" class="close">Close</button></div>
+</dialog>
+
+<dialog id="about" class="window">
+  <h2><img src="myfamilytree.svg" alt="" width="40" height="40"> <span id="aboutTitle">MyFamilyTree-Browser</span></h2>
+  <table id="aboutFacts"></table>
+  <p>MyFamilyTree-Browser draws a person's descendants from Gramps, or a GEDCOM file, as a chart of boxes, opened family by
+    family, with anyone left out who isn't wanted, to save by name, print or keep as a picture. It
+    only ever reads the family trees, never changing them.</p>
+  <p>Developed by Paul Golder, with Claude (Anthropic) as AI pair programmer.</p>
+  <div class="buttons"><button type="button" id="copyAbout">Copy</button> <button type="button" class="close">Close</button></div>
+</dialog>
+<script src="tree.js"></script>
+</body>
+</html>

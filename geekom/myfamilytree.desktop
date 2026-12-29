@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MyFamilyTree
+GenericName=MyFamilyTree-Browser
+Comment=Draw a person's descendants from Gramps as a chart
+Exec=sh -c "systemctl --user start myfamilytree; exec google-chrome --app=http://tree.localhost --class=MyFamilyTree"
+Icon=/home/paul/Development/MyFamilyTree/myfamilytree.svg
+Terminal=false
+Categories=Office;
+StartupWMClass=MyFamilyTree

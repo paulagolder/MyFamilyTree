@@ -1,0 +1,17 @@
+# Keeps tree.py running on the Geekom, and starts it when Paul logs in.
+#
+#     systemctl --user enable --now ~/Development/MyFamilyTree/myfamilytree.service
+#     systemctl --user status myfamilytree         # is it running?
+#     journalctl --user -u myfamilytree            # what has it printed?
+
+[Unit]
+Description=MyFamilyTree-Browser: the Python part of http://tree.localhost
+
+[Service]
+ExecStart=/usr/bin/python3 /home/paul/Development/MyFamilyTree/tree.py
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

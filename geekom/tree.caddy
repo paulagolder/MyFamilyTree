@@ -1,0 +1,9 @@
+# MyFamilyTree-Browser, on the Geekom, at http://tree.localhost (see README.md).
+# Linked from ~/web/caddy/tree.caddy. Only the Geekom itself may use it: the family tree is private.
+http://tree.localhost {
+	@outside not remote_ip 127.0.0.1 ::1
+	respond @outside "The family tree answers only on the Geekom itself" 403
+
+	# everything goes to the Python program (tree.py, on port 9505)
+	reverse_proxy localhost:9505
+}

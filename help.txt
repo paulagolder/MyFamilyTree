@@ -1,0 +1,107 @@
+# MyFamilyTree
+
+Draws a person's descendants from your Gramps family trees, or from GEDCOM files, as a chart: a
+box for each person with their name and dates, their husband or wife beside them, lines down to
+their children. It only ever reads them; add or correct people in Gramps, then press F5 here to
+see the change.
+
+# Choosing whose family
+
+- Family tree: which of Gramps's trees, or which GEDCOM file.
+- A GEDCOM file is the family tree file any family history program can export (Ancestry, Family
+  Tree Maker, RootsMagic, Family Historian, Gramps and others). Put it in
+  Documents/MyFamilyTree/GEDCOM and it's in the list; export it again over the old one to bring it
+  up to date. Its people, their births, deaths and marriages, and their families are read;
+  everything else in it is passed over.
+- A saved chart remembers people by the file's own numbers for them (@I12@): if a program numbers
+  everyone afresh on each export, saved charts of that file will lose their people.
+- Gramps's trees are found in the folder Gramps itself uses. If they're somewhere else, or the
+  GEDCOM files are, settings.json in Documents/MyFamilyTree can say where (see the README);
+  Info ▸ About shows the folders being read.
+- Key person: type part of a name and pick the person the chart is about. Their box
+  is picked out in green (unless you choose otherwise, below), the title names them, and they
+  can't be left out.
+- The chart is a selection of the key person's family, upwards, sideways and downwards. A new chart
+  shows the key person, their husbands or wives, and a box for each family's children.
+
+# Opening and closing
+
+- Click a children box (▾ 3 children) to show the children, each with their own families' boxes.
+- Click the little ⌄ on the line under a couple to fold their children up again.
+- The chart is a network around the key person: the mark on a family's line points the way that
+  goes when it's cut. ⌄ leaves out the children's side; ⌃ (where the key person is down through
+  one of the children, or under added parents) leaves out the parents and the rest of their
+  family, and the chart then starts lower down.
+- Show descendants of key person opens every family down from them.
+- Clear back to key person starts the chart again from the key person alone: everything opened,
+  added, left out or moved is forgotten, so nothing comes back when a family is opened again.
+  The title, commentary and colours stay.
+- A husband's or wife's other families show beside them: the other partner in a box of their
+  own, or, if the other parent isn't known, the children's line straight down from their box.
+  Cousins who married show once, as a couple, with lines down to them from both their families.
+- A chart wider than about 8 boxes uses narrower boxes: forenames above the surname, and just
+  the years (1866–1941; 1915– if no death is recorded).
+- Children are in order of birth, left to right. A husband or wife further out than the one
+  beside the person is joined to them by a line over the top of the boxes.
+- The ▲ on the top edge of a box in the top row adds that person's parents above them, with
+  their brothers and sisters. Crossing out one of the two parents leaves out just them (bring them
+  back from the +1 box); crossing out the one left takes away their generation and any above it.
+- Anyone else whose parents aren't on the chart, such as a husband or wife, has a ▲ too: it adds
+  just their parents above them. Their parents have a ▲ in turn, and a ▾ box for their other
+  children, who come in beside the child, in order of birth.
+- Everyone has one box, wherever they come onto the chart. A parent added for two children by
+  different partners, such as a mother with a child before her marriage, shows once: the other
+  partner beside them, that family's line from between the two, and the other child's line
+  straight down from the parent's own box. A child whose parents' family is on the chart already
+  joins it, the line running to their box; and a brother or sister already on the chart, or
+  married to someone who is, has the line to that box.
+- Double-click or right-click anyone on the chart for a small menu: Make them the key person, Swap
+  places with their husband or wife (the couple the other way round), or Highlight: pick their box
+  out with a border and a pale shading in green, blue, red, gold, purple or grey, or × for none.
+  The key person's is green until you choose otherwise; with none, the screen still shows theirs
+  with a dashed green border (not on the picture or the print). All kept with the chart.
+  A single click and drag moves them sideways.
+
+# Leaving people out
+
+- The little cross on the corner of a box leaves out that person and their descendants; on a
+  husband or wife, them and the children they had together.
+- The key person is never left out: anyone or any family the key person is on the chart through
+  (down from the top, across to a husband or wife, up to added parents) has no cross, and the mark on the line points away from them.
+- A small dashed box with a number (+2) shows how many are left out: children beside the ⌄
+  under their parents, husbands or wives on the top left corner of the person's box. Click it
+  for the list, and click a name to bring them back.
+- The chart on the screen is laid out just as the picture and the print will be.
+- Drag a box sideways to move that couple, as far as its neighbours let it. Drag it more
+  than halfway past someone from another family and it goes the other side of them (brothers
+  and sisters stay in order of birth). Hold Shift to
+  move everyone below them too. Reset positions puts everyone back where they were put.
+
+# Title and commentary
+
+- Under Title and commentary on the left: the chart's title, "The family of" the key person
+  until you write your own (empty the field to go back to it), and a commentary below the chart,
+  none at first. Each has a size, and can be on the left or centred.
+- Both are written in Markdown, as in a README: *italic*, **bold**, a blank line between
+  paragraphs, # at the start of a line for a heading, - for a list. Any other mark stays as typed.
+- A long title wraps onto more lines; the commentary is as wide as the chart, but no wider than
+  reads easily.
+- Show the source at the foot: the faint footnote naming the Gramps family tree or GEDCOM file and the day it
+  was read (shown at first).
+- They're kept with the chart, and go on the picture and the print too. Choosing a new key
+  person by name starts them afresh.
+
+# Saving and printing
+
+- Save this chart as: give it a name and press Save; saving again under that name replaces it.
+- Saved charts: pick one to bring it back just as it was saved.
+- Saved charts are kept in Documents/MyFamilyTree, with a copy of them as they were each day
+  they changed.
+- −, Fit and + size the chart on the screen.
+- Save picture keeps a PNG of the chart in Documents/MyFamilyTree/pictures, named after the
+  chart (saving again replaces it).
+- Print prints the chart alone, landscape; to make a PDF, choose Save as PDF in the print window,
+  and Documents/MyFamilyTree as where to keep it.
+- Neither the picture nor the print shows the crosses or the small boxes. Both have the title,
+  the commentary, and (unless it's turned off) the faint footnote: the Gramps family tree or GEDCOM
+  file it came from, and the day it was read.
