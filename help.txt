@@ -61,6 +61,10 @@ see the change.
   The key person's is green until you choose otherwise; with none, the screen still shows theirs
   with a dashed green border (not on the picture or the print). All kept with the chart.
   A single click and drag moves them sideways.
+- A line to someone's children that runs through another person's box, through another couple's
+  line, or along another family's line (where the children could be taken for someone else's) is
+  dashed in red on the screen, and the count at the top says so. Drag a couple sideways until it
+  turns grey. The picture and the print draw it like any other line.
 
 # Leaving people out
 

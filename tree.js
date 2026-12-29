@@ -24,7 +24,7 @@ const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
 const NAME_FONT = `600 13px ${FONT}`, DATE_FONT = `12px ${FONT}`;
 const COLOURS = { line: "#55524c", box: "#ffffff", smallBox: "#f3efe6", border: "#55524c",
                   name: "#111111", date: "#4a4843", paper: "#ffffff", foot: "#9a968e",
-                  root: "#2f5d50" };
+                  root: "#2f5d50", crossing: "#c0392b" };
 // The colours a box can be picked out in, each a border and a pale shading: the key person's in
 // green unless chosen otherwise
 const HIGHLIGHTS = { green: ["Green", "#2f5d50", "#e2eee8"], blue: ["Blue", "#2b5c8a", "#e1ebf5"],
@@ -431,11 +431,11 @@ function build(h, seen) {
 // A family's children for the chart, if it's open, each with their own; with how many aren't shown
 // (`shut`, if it isn't open) and who was left out (`out`), for the controls on the screen. A child
 // already on the chart as someone's husband or wife (cousins who married) isn't drawn again: the
-// line runs to their box (`to`). In order of birth, but a cousin who married goes to the end
-// nearest the other family.
+// line runs to their box (`to`), even if they were met before (their husband's or wife's family
+// built first). In order of birth, but a cousin who married goes to the end nearest the other family.
 function kidsOf(fam, seen) {
   const fh = fam.fh;
-  const below = inOrder(data.families[fh].children.filter(c => !seen.has(c)), bornOrder);
+  const below = inOrder(data.families[fh].children.filter(c => !seen.has(c) || beside.has(c)), bornOrder);
   for (const c of below.filter(c => facing.has(c))) {
     below.splice(below.indexOf(c), 1);
     if (facing.get(c).side === "L") below.unshift(c); else below.push(c);
@@ -987,6 +987,7 @@ function svgOf(ui) {
   let right = 0, bottom = 0;
   function box(h, x, y, hide, block) {
     right = Math.max(right, x + W); bottom = Math.max(bottom, y + H);
+    obstacles.push({ x, y, w: W, h: H });
     const l = lines.get(h);
     let ty = y + (H - l.length * LINE) / 2 + LINE - 4;
     if (ui) boxes.push(`<g class="who" data-block="${esc(block)}" data-who="${esc(h)}">`);    // to drag the couple by
@@ -1024,13 +1025,21 @@ function svgOf(ui) {
                `<text x="${x + MW / 2}" y="${y + MH / 2 + 4.5}" text-anchor="middle" font-family="${esc(FONT)}" font-size="13" font-weight="600" fill="${COLOURS.date}">+${items.length}</text></g>`);
   }
   const path = d => parts.push(`<path d="${d}" fill="none" stroke="${COLOURS.line}" stroke-width="1.4"/>`);
-  // added parents whose lines to their children would run along each other's take turns lower and higher
+  // Each family's line to its children, kept until the chart is laid out (famLines, as segments
+  // [x1, y1, x2, y2]), and what no such line should pass: the boxes, and the line joining a couple
+  // (obstacles; a couple's own, by family, not for their own line)
+  const famLines = [], obstacles = [];
+  // families whose lines to their children would run along each other's (the line under one
+  // reaching the next's) take turns lower and higher: added parents first, as they come, then the
+  // rest along each row from the left; an added parents' line runs lower than the others
+  const barOf = n => n.y + H + (n.up ? GAP_GEN * 3 / 4 : GAP_GEN / 2);
   const lane = new Map(), spans = [];
-  for (const n of added) for (const f of n.fams) {
+  const rest = [...nodes.values()].filter(n => !n.to && !added.includes(n)).sort((a, b) => a.y - b.y || a.x - b.x);
+  for (const n of [...added, ...rest]) for (const f of n.fams.filter(f => f.kids?.length)) {
     const xs = [dropOf(n, f), ...f.kids.map(reach)], span = [Math.min(...xs), Math.max(...xs)];
-    const taken = spans.filter(s => s.y === n.y && s.span[0] <= span[1] + 4 && span[0] <= s.span[1] + 4).map(s => s.lane);
+    const taken = spans.filter(s => s.y === barOf(n) && s.span[0] <= span[1] + 4 && span[0] <= s.span[1] + 4).map(s => s.lane);
     let l = 0; while (taken.includes(l)) l++;
-    lane.set(f, l); spans.push({ y: n.y, span, lane: l });
+    lane.set(f, l); spans.push({ y: barOf(n), span, lane: l });
   }
   const LANES = [0, -9, 7, -18];
   [top, ...added].forEach(function draw(n) {
@@ -1040,8 +1049,7 @@ function svgOf(ui) {
       more(n.x - 10, n.y - MH / 2, n.hidden.map(({ fh, of }) => leftOut(fh, of)),
            n.hidden.length === 1 ? "husband, wife or partner" : "husbands, wives or partners");
     }
-    const famCount = n.fams.length;
-    n.fams.forEach((f, i) => {
+    n.fams.forEach(f => {
       const dropX = dropOf(n, f);
       let dropY = n.y + H;                        // their child with someone unknown: from their box
       if (f.spouse || f.partner) {
@@ -1049,6 +1057,7 @@ function svgOf(ui) {
         box(mate, f.x, n.y, mate !== root && (n.up ? mate : f.fh), n.h);
         if (nextTo(n, f)) {
           path(`M${dropX - GAP_SPOUSE / 2} ${n.y + H / 2}H${dropX + GAP_SPOUSE / 2}`);
+          obstacles.push({ x: dropX - GAP_SPOUSE / 2, y: n.y, w: GAP_SPOUSE, h: H, fh: f.fh });
           dropY = n.y + H / 2;
         } else {                           // further out: a line over the top of the boxes between
           const with_ = partnerOf(n, f), steps = Math.round(Math.abs(f.x - with_) / (W + GAP_SPOUSE));
@@ -1079,14 +1088,36 @@ function svgOf(ui) {
       if (ui && f.open && f.out.length) more(dropX + 11, fy - MH / 2, f.out.map(h => leftOut(h)), f.out.length === 1 ? "child" : "children");
       if (!f.kids.length) return;
       // (an added parents' line runs lower, so where it has to cross others it doesn't run along them)
-      const barY = n.up ? n.y + H + GAP_GEN * 3 / 4 + (LANES[lane.get(f)] ?? 0) : n.y + H + GAP_GEN / 2 + (i - (famCount - 1) / 2) * 6;
+      const barY = barOf(n) + (LANES[lane.get(f)] ?? 0);
       const xs = f.kids.map(reach);
-      path(`M${dropX} ${dropY}V${barY}`);
-      path(`M${Math.min(dropX, ...xs)} ${barY}H${Math.max(dropX, ...xs)}`);
-      for (const k of f.kids) path(`M${reach(k)} ${barY}V${k.to ? k.to.y : k.y}`);
+      famLines.push({ fh: f.fh, segs: [[dropX, dropY, dropX, barY], [Math.min(dropX, ...xs), barY, Math.max(dropX, ...xs), barY],
+                                       ...f.kids.map(k => [reach(k), barY, reach(k), k.to ? k.to.y : k.y])] });
       f.kids.forEach(draw);
     });
   });
+  // On the screen, a family's line that runs through someone's box, through another couple's line,
+  // or along another family's line (where it could be taken for theirs) is dashed in red, to move a
+  // couple out of its way; lines crossing each other are left as they are, and the picture and the
+  // print draw them all alike
+  const overlap = (a1, a2, b1, b2) => Math.min(Math.max(a1, a2), Math.max(b1, b2)) - Math.max(Math.min(a1, a2), Math.min(b1, b2)) > 1;
+  const within = (a, lo, hi) => a > lo + 0.5 && a < hi - 0.5;
+  const through = ([x1, y1, x2, y2], o) => x1 === x2
+    ? within(x1, o.x, o.x + o.w) && overlap(y1, y2, o.y, o.y + o.h)
+    : within(y1, o.y, o.y + o.h) && overlap(x1, x2, o.x, o.x + o.w);
+  const along = ([ax1, ay1, ax2, ay2], [bx1, by1, bx2, by2]) => ax1 === ax2
+    ? bx1 === bx2 && Math.abs(ax1 - bx1) < 1 && overlap(ay1, ay2, by1, by2)
+    : by1 === by2 && Math.abs(ay1 - by1) < 1 && overlap(ax1, ax2, bx1, bx2);
+  let crossings = 0;
+  for (const { fh, segs } of famLines) {
+    const crossing = ui && (segs.some(s => obstacles.some(o => o.fh !== fh && through(s, o))) ||
+                            famLines.some(g => g.fh !== fh && g.segs.some(t => segs.some(s => along(s, t)))));
+    const d = segs.map(([x1, y1, x2, y2]) => `M${x1} ${y1}${x1 === x2 ? `V${y2}` : `H${x2}`}`).join("");
+    if (crossing) crossings++;
+    parts.push(crossing
+      ? `<path class="crossing" d="${d}" fill="none" stroke="${COLOURS.crossing}" stroke-width="1.8" stroke-dasharray="6 4">` +
+        `<title>This line runs through a box, a couple or another family's line: move a couple sideways to clear it</title></path>`
+      : `<path d="${d}" fill="none" stroke="${COLOURS.line}" stroke-width="1.4"/>`);
+  }
 
   const width = Math.max(right, 400) + MARGIN;
   // the title, as wide as the chart (the chart lower down if it takes more than a line)
@@ -1109,7 +1140,7 @@ function svgOf(ui) {
                `Source: ${data.kind === "GEDCOM" ? "GEDCOM file" : "Gramps family tree"} “${esc(data.name)}”, extracted ${read}</text>`;
   return {
     couples: [...nodes.values()].flatMap(n => n.fams.filter(f => f.spouse).map(f => [n.h, f.spouse, f.fh])),
-    count: all.length, compact, width, height, rootX: top.x + W / 2, lists, nodes, way, prunes,
+    count: all.length, crossings, compact, width, height, rootX: top.x + W / 2, lists, nodes, way, prunes,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">` +
          `<rect width="100%" height="100%" fill="${COLOURS.paper}"/>${title.svg}` +
          `<g${dy ? ` transform="translate(0 ${dy})"` : ""}>${parts.join("")}${boxes.join("")}</g>${commentary}${foot}</svg>`,
@@ -1127,7 +1158,8 @@ function draw(stay) {
   chart.innerHTML = drawn.svg;
   $("lookTitle").placeholder = defaultTitle();
   $("count").textContent = `${drawn.count} ${drawn.count === 1 ? "person" : "people"} on the chart` +
-                          (drawn.compact ? ", in narrow boxes as it's wide" : "");
+                          (drawn.compact ? ", in narrow boxes as it's wide" : "") +
+                          (drawn.crossings ? `; ${drawn.crossings === 1 ? "a line runs" : `${drawn.crossings} lines run`} through others (dashed red)` : "");
   zoom();
   if (stay) [chart.scrollLeft, chart.scrollTop] = at;
   else {

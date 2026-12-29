@@ -161,6 +161,13 @@ by itself and open from the menu (Linux, with Caddy and systemd), if that's a he
   them; brothers and sisters stay in order of birth); hold Shift to move everyone below them too. Rows stay where they are. The moves are kept
   with the chart (as how far each couple was moved from where it was put); **Reset positions**
   puts everyone back.
+- **Lines that need moving:** where families' lines to their children would run along each other,
+  they take turns a little higher and lower. One that still runs through someone's box, through
+  another couple's line or along another family's line, so the children could be taken for someone
+  else's, is dashed in red on the screen (not on the picture or the print), and the count at the
+  top says how many: drag a couple sideways until it turns grey. A family's child already on the
+  chart beside their husband or wife (cousins who married) has a line from them to that box,
+  however that family came onto the chart.
 - **Title and commentary:** the chart's title is "The family of" the key person until it's
   written differently (an empty field goes back to that); a commentary can go below the chart (none
   at first). Both are in a little Markdown, as in a README: `*italic*`, `**bold**`, a blank line
