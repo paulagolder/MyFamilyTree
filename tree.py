@@ -618,8 +618,14 @@ if __name__ == "__main__":
     gedcom_folder().mkdir(parents=True, exist_ok=True)
     if (HERE / "charts.json").exists() and not CHARTS.exists():    # where charts were kept at first
         (HERE / "charts.json").rename(CHARTS)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    except OSError:                       # the port taken: most likely by this, started before
+        print(f"Something is using port {PORT} already: most likely MyFamilyTree-Browser itself, started "
+              f"earlier. Open http://localhost:{PORT} in your browser.")
+        raise SystemExit(1)
     print(f"MyFamilyTree-Browser is at http://localhost:{PORT}: open that in your browser (Ctrl+C here stops it)")
     try:
-        ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+        server.serve_forever()
     except KeyboardInterrupt:
         print("Stopped.")

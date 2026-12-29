@@ -106,6 +106,14 @@ async function loadTrees() {
   [trees, charts] = await Promise.all([fetch("/api/trees"), fetch("/api/charts")].map(async r => (await r).json()));
   $("trees").replaceChildren(...trees.filter(t => t.people).map(t =>
     el("option", { value: t.id, textContent: `${t.name} (${t.people} people, changed ${t.changed})` })));
+  if (!trees.some(t => t.people)) {          // none yet: say where they go, and nothing to choose
+    $("empty").textContent = "No family trees found yet. Put a GEDCOM file in Documents/MyFamilyTree/GEDCOM " +
+      "(royal-cousins.ged, in the program's docs folder, is one to try) and reload this page; " +
+      "Info ▸ About shows where Gramps's trees are looked for.";
+    $("find").disabled = true;
+    showCharts();
+    return;
+  }
   const wanted = trees.find(t => t.id === saved.tree && t.people) ? saved.tree : $("trees").value;
   $("trees").value = wanted;
   showCharts();
