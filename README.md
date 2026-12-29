@@ -62,17 +62,40 @@ and how they were found.
 
 ## What it needs
 
-Python 3 (nothing else to install) and a web browser.
+**Python 3.8 or later** (nothing else to install) and a web browser.
 
-## Starting it
+- **Linux:** Python is already there.
+- **Mac:** Python is usually there; the first time you use it, the Mac may offer to install its
+  "command line developer tools", which include it. Say yes, or install it from
+  [python.org](https://www.python.org/downloads/).
+- **Windows:** install it from [python.org](https://www.python.org/downloads/) (the big yellow
+  button), and tick **Add python.exe to PATH** on the installer's first page.
 
-Download this folder (or `git clone` it), then, in that folder:
+## Downloading and starting it
 
-    python3 tree.py
+1. **Download it:** on this page, press the green **Code** button, then **Download ZIP**
+   (or [download the ZIP here](https://github.com/paulagolder/MyFamilyTree/archive/refs/heads/main.zip)).
+   Unzip it, and put the folder, `MyFamilyTree-main`, wherever you like.
+2. **Open a terminal in that folder:**
+   - **Windows:** open the folder in File Explorer, click the address bar at the top, type `cmd`
+     and press Enter.
+   - **Mac:** open **Terminal** (in Applications ▸ Utilities), type `cd ` (with a space after
+     it), drag the folder onto the Terminal window, and press Enter.
+   - **Linux:** right-click in the folder and choose **Open in Terminal**.
+3. **Start it** by typing this and pressing Enter:
 
-(on Windows, `py tree.py`), and open **http://localhost:9505** in your browser. It goes on until
-the window it was started in is closed, or Ctrl+C. Your saved charts and pictures are kept in
-`Documents/MyFamilyTree`, made the first time it starts.
+       python3 tree.py
+
+   (on Windows, `py tree.py`). It says where it is.
+4. **Open http://localhost:9505** in your web browser. Keep the terminal open while you use it;
+   closing it, or pressing Ctrl+C in it, stops it.
+
+Your saved charts and pictures are kept in `Documents/MyFamilyTree`, made the first time it
+starts, with a `GEDCOM` folder inside it for GEDCOM files. **Info ▸ About** on the page shows
+which folders it reads.
+
+If you know git, `git clone https://github.com/paulagolder/MyFamilyTree.git` does step 1, and
+`git pull` brings it up to date later.
 
 To try it without a tree of your own, copy [`docs/royal-cousins.ged`](docs/royal-cousins.ged)
 into `Documents/MyFamilyTree/GEDCOM` and choose it as the family tree.
