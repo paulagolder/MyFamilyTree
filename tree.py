@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """tree.py - MyFamilyTree-Browser: a person's family as a chart of boxes.
 
-    python3 tree.py     # listens on http://localhost:9505 (on the Geekom, Caddy makes it http://tree.localhost)
+    python3 tree.py     # listens on http://localhost:9505 and opens it in the browser
+    python3 tree.py --no-browser     # without opening it (on the Geekom, Caddy makes it http://tree.localhost)
+
+Started again while it's running, it just opens the page. The first time, it adds itself to the
+computer's menu of programs (add_to_menu()), so it can be started from there without a terminal.
 
 The family trees are Gramps's own: each is a folder in the folder of Gramps's trees (the one the
 newest Gramps uses, as its gramps.ini says, or as settings.json in ~/Documents/MyFamilyTree sets
@@ -26,6 +30,7 @@ Serves
                         "open", "single", "ups", "swapped", "moves", "marks", "look", "saved"}] by name; POST one: saved under its name (replacing one
                         of that name); DELETE ?name=...: removed
     /api/picture      POST ?name=...: a PNG, kept as pictures/<name>.png (replacing one of that name)
+    /api/stop         POST, with an X-MyFamilyTree header (which another website's page can't send): stops
 """
 
 import io
@@ -35,12 +40,16 @@ import pickle
 import platform
 import re
 import sqlite3
+import subprocess
+import sys
 import threading
 import time
 import unicodedata
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
+from urllib.request import urlopen
 
 VERSION, RELEASED = "1.00", "2026-12-25"
 PORT = 9505
@@ -50,6 +59,7 @@ SETTINGS = FILES_DIR / "settings.json"     # where the trees are, if not where G
 CHARTS = FILES_DIR / "charts.json"                        # the charts saved by name
 BACKUPS = FILES_DIR / "backups"     # charts.json as it was before each day's first change, 60 kept
 PICTURES = FILES_DIR / "pictures"                         # the charts saved as pictures
+MENU = FILES_DIR / "menu.txt"           # the folder the menu entry was made for, so it's made once
 GEDCOM = FILES_DIR / "GEDCOM"           # GEDCOM files put there, read as trees too (unless settings.json says)
 charts_lock = threading.Lock()
 FILES = {
@@ -589,6 +599,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(413, {"error": "too big"})
             path = save_picture(parse_qs(url.query).get("name", [""])[0], self.rfile.read(size))
             return self.send(200, {"path": str(path)}) if path else self.send(400, {"error": "not a PNG"})
+        if url.path == "/api/stop" and self.headers.get("X-MyFamilyTree"):
+            self.send(200, {"stopping": True})
+            return threading.Thread(target=self.server.shutdown).start()
         if url.path != "/api/charts":
             return self.send(404, {"error": "not found"})
         try:
@@ -614,18 +627,104 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def open_page():
+    webbrowser.open(f"http://localhost:{PORT}")
+
+
+def running_already():
+    """Whether it's this that has the port, started before (About answers as this would)."""
+    try:
+        with urlopen(f"http://127.0.0.1:{PORT}/api/about", timeout=3) as r:
+            return json.load(r)[0][0] == "Version"
+    except (OSError, ValueError, LookupError, TypeError):
+        return False
+
+
+MENU_MARK = "Made by MyFamilyTree-Browser's tree.py"
+
+
+def add_to_menu():
+    """An entry in the computer's menu of programs that starts this (and so opens the page) with no
+    terminal: Linux's applications menu, the Start menu on Windows, or an app in ~/Applications on
+    a Mac. Made the first time, and again if this folder has moved (as when a new copy is
+    downloaded), but not if it's taken away: menu.txt keeps the folder it was made for. An entry of
+    that name made some other way is left alone."""
+    if MENU.exists() and MENU.read_text(encoding="utf-8").strip() == str(HERE):
+        return
+    FILES_DIR.mkdir(parents=True, exist_ok=True)
+    python, script = Path(sys.executable), HERE / "tree.py"
+    if sys.platform == "win32":
+        pythonw = python.with_name("pythonw.exe")                    # pythonw: no console window
+        link = Path(os.environ["APPDATA"]) / "Microsoft/Windows/Start Menu/Programs/MyFamilyTree.lnk"
+        quote = lambda s: "'" + str(s).replace("'", "''") + "'"
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                        f"$s = (New-Object -ComObject WScript.Shell).CreateShortcut({quote(link)}); "
+                        f"$s.TargetPath = {quote(pythonw if pythonw.exists() else python)}; "
+                        f"$s.Arguments = {quote(chr(34) + str(script) + chr(34))}; "
+                        f"$s.WorkingDirectory = {quote(HERE)}; $s.IconLocation = {quote(HERE / 'myfamilytree.ico')}; "
+                        f"$s.Description = 'Charts of your family, from Gramps or a GEDCOM file'; $s.Save()"],
+                       check=True, capture_output=True, timeout=60, creationflags=0x08000000)   # no window
+    elif sys.platform == "darwin":
+        app = Path.home() / "Applications/MyFamilyTree.app"
+        run = app / "Contents/MacOS/MyFamilyTree"
+        if app.exists() and not (run.is_file() and MENU_MARK in run.read_text(encoding="utf-8", errors="replace")):
+            return MENU.write_text(str(HERE), encoding="utf-8")
+        (app / "Contents/Resources").mkdir(parents=True, exist_ok=True)
+        run.parent.mkdir(exist_ok=True)
+        (app / "Contents/Info.plist").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+            '"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict>\n'
+            '<key>CFBundleName</key><string>MyFamilyTree</string>\n'
+            '<key>CFBundleIdentifier</key><string>io.github.paulagolder.myfamilytree</string>\n'
+            '<key>CFBundleExecutable</key><string>MyFamilyTree</string>\n'
+            '<key>CFBundleIconFile</key><string>myfamilytree.icns</string>\n'
+            '<key>CFBundlePackageType</key><string>APPL</string>\n</dict></plist>\n', encoding="utf-8")
+        (app / "Contents/Resources/myfamilytree.icns").write_bytes((HERE / "myfamilytree.icns").read_bytes())
+        sh = lambda s: "'" + str(s).replace("'", "'\\''") + "'"
+        run.write_text(f"#!/bin/sh\n# {MENU_MARK}: starts it, and so opens the page\n"     # this Python, or another
+                       f"for p in {sh(python)} /usr/local/bin/python3 /opt/homebrew/bin/python3 /usr/bin/python3; do\n"
+                       f'  [ -x "$p" ] && {{ nohup "$p" {sh(script)} >/dev/null 2>&1 & exit 0; }}\n'
+                       f"done\n", encoding="utf-8")
+        run.chmod(0o755)
+    else:
+        entry = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "applications/myfamilytree.desktop"
+        if entry.exists() and (entry.is_symlink() or MENU_MARK not in entry.read_text(encoding="utf-8", errors="replace")):
+            return MENU.write_text(str(HERE), encoding="utf-8")
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        # an Exec argument: quoted, with " ` $ and backslash escaped, then each backslash doubled again
+        # (the spec's two rules), and % doubled
+        desk = lambda s: '"' + re.sub(r'(["`$\\])', r"\\\1", str(s)).replace("\\", "\\\\").replace("%", "%%") + '"'
+        entry.write_text(f"[Desktop Entry]\n# {MENU_MARK}\nType=Application\nName=MyFamilyTree\n"
+                         f"GenericName=Family tree charts\nComment=Charts of your family, from Gramps or a GEDCOM file\n"
+                         f"Exec={desk(python)} {desk(script)}\nIcon={HERE / 'myfamilytree.svg'}\nTerminal=false\n"
+                         f"Categories=Office;\n", encoding="utf-8")
+    MENU.write_text(str(HERE), encoding="utf-8")
+
+
 if __name__ == "__main__":
     gedcom_folder().mkdir(parents=True, exist_ok=True)
     if (HERE / "charts.json").exists() and not CHARTS.exists():    # where charts were kept at first
         (HERE / "charts.json").rename(CHARTS)
+    browser = "--no-browser" not in sys.argv
     try:
         server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     except OSError:                       # the port taken: most likely by this, started before
-        print(f"Something is using port {PORT} already: most likely MyFamilyTree-Browser itself, started "
-              f"earlier. Open http://localhost:{PORT} in your browser.")
-        raise SystemExit(1)
-    print(f"MyFamilyTree-Browser is at http://localhost:{PORT}: open that in your browser (Ctrl+C here stops it)")
+        if not running_already():
+            print(f"Something else is using port {PORT}, so MyFamilyTree-Browser can't start.")
+            raise SystemExit(1)
+        print(f"MyFamilyTree-Browser is running already, at http://localhost:{PORT}")
+        if browser:
+            open_page()
+        raise SystemExit(0)
     try:
-        server.serve_forever()
+        add_to_menu()
+    except (OSError, subprocess.SubprocessError) as error:      # no matter: it can be started as before
+        print(f"It couldn't be added to the menu of programs ({error})")
+    print(f"MyFamilyTree-Browser is at http://localhost:{PORT} (Ctrl+C here, or Info ▸ Stop on the page, stops it)")
+    if browser:
+        threading.Thread(target=open_page, daemon=True).start()
+    try:
+        server.serve_forever()                # until Ctrl+C, or Info ▸ Stop on the page
     except KeyboardInterrupt:
-        print("Stopped.")
+        pass
+    print("Stopped.")

@@ -109,3 +109,11 @@ see the change.
 - Neither the picture nor the print shows the crosses or the small boxes. Both have the title,
   the commentary, and (unless it's turned off) the faint footnote: the Gramps family tree or GEDCOM
   file it came from, and the day it was read.
+
+# Starting and stopping
+
+- Start MyFamilyTree from your menu of programs (Applications on a Mac, the Start menu on
+  Windows): it opens here, in your browser. It puts itself in the menu the first time it's
+  started. Starting it again while it's running just opens this page.
+- Info ▸ Stop MyFamilyTree-Browser stops it. Your saved charts are kept, and the chart you're
+  working on is remembered for next time.

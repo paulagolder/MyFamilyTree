@@ -8,7 +8,7 @@
 Description=MyFamilyTree-Browser: the Python part of http://tree.localhost
 
 [Service]
-ExecStart=/usr/bin/python3 /home/paul/Development/MyFamilyTree/tree.py
+ExecStart=/usr/bin/python3 /home/paul/Development/MyFamilyTree/tree.py --no-browser
 Environment=PYTHONUNBUFFERED=1
 Restart=on-failure
 RestartSec=5

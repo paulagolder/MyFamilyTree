@@ -156,6 +156,8 @@ h1 { font-size: 26px; margin: 0 0 14px; }
 }
 
 @page { size: landscape; margin: 10mm; }
+.stopped { max-width: 32em; margin: 20vh auto; padding: 0 16px; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+
 @media print {
   .side, .tools, .empty { display: none !important; }
   .layout, .chart-side { display: block; height: auto; }

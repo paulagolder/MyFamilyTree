@@ -1397,11 +1397,22 @@ async function showAbout() {
   $("about").showModal();
 }
 
+// Stopping tree.py, as Ctrl+C in its terminal would (there may be none): the page then says so
+async function stopProgram() {
+  infoMenu(false);
+  if (!confirm("Stop MyFamilyTree-Browser? Your saved charts are kept, and the chart you're working on is remembered.")) return;
+  const r = await ask("/api/stop", { method: "POST", headers: { "X-MyFamilyTree": "stop" } });
+  if (r && !r.ok) return alert("It couldn't be stopped.");
+  document.body.replaceChildren(el("p", { className: "stopped",
+    textContent: "MyFamilyTree-Browser has stopped. To use it again, start it from your menu of programs, then reload this page." }));
+}
+
 $("infoButton").addEventListener("click", e => { e.stopPropagation(); infoMenu($("infoMenu").hidden); });
 $("helpButton").addEventListener("click", () => showHelp());
 for (const a of document.querySelectorAll("[data-help]"))
   a.addEventListener("click", e => { e.preventDefault(); showHelp(a.dataset.help); });
 $("aboutButton").addEventListener("click", showAbout);
+$("stopButton").addEventListener("click", stopProgram);
 document.addEventListener("click", e => { if (!$("infoMenu").hidden && !e.target.closest(".info")) infoMenu(false); });
 document.addEventListener("keydown", e => {
   if (e.key === "F1") { e.preventDefault(); showHelp(); }
