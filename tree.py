@@ -59,7 +59,7 @@ SETTINGS = FILES_DIR / "settings.json"     # where the trees are, if not where G
 CHARTS = FILES_DIR / "charts.json"                        # the charts saved by name
 BACKUPS = FILES_DIR / "backups"     # charts.json as it was before each day's first change, 60 kept
 PICTURES = FILES_DIR / "pictures"                         # the charts saved as pictures
-MENU = FILES_DIR / "menu.txt"           # the folder the menu entry was made for, so it's made once
+MENU = FILES_DIR / "menu.txt"     # the folder and Python the menu entry was made for, so it's made once
 GEDCOM = FILES_DIR / "GEDCOM"           # GEDCOM files put there, read as trees too (unless settings.json says)
 charts_lock = threading.Lock()
 FILES = {
@@ -647,9 +647,11 @@ def add_to_menu():
     """An entry in the computer's menu of programs that starts this (and so opens the page) with no
     terminal: Linux's applications menu, the Start menu on Windows, or an app in ~/Applications on
     a Mac. Made the first time, and again if this folder has moved (as when a new copy is
-    downloaded), but not if it's taken away: menu.txt keeps the folder it was made for. An entry of
-    that name made some other way is left alone."""
-    if MENU.exists() and MENU.read_text(encoding="utf-8").strip() == str(HERE):
+    downloaded) or Python has (a new version), but not if it's taken away: menu.txt keeps the
+    folder and Python's folder it was made for. An entry of that name made some other way is left
+    alone."""
+    made_for = f"{HERE}\n{Path(sys.executable).parent}"
+    if MENU.exists() and MENU.read_text(encoding="utf-8").strip() == made_for:
         return
     FILES_DIR.mkdir(parents=True, exist_ok=True)
     python, script = Path(sys.executable), HERE / "tree.py"
@@ -668,7 +670,7 @@ def add_to_menu():
         app = Path.home() / "Applications/MyFamilyTree.app"
         run = app / "Contents/MacOS/MyFamilyTree"
         if app.exists() and not (run.is_file() and MENU_MARK in run.read_text(encoding="utf-8", errors="replace")):
-            return MENU.write_text(str(HERE), encoding="utf-8")
+            return MENU.write_text(made_for, encoding="utf-8")
         (app / "Contents/Resources").mkdir(parents=True, exist_ok=True)
         run.parent.mkdir(exist_ok=True)
         (app / "Contents/Info.plist").write_text(
@@ -689,7 +691,7 @@ def add_to_menu():
     else:
         entry = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "applications/myfamilytree.desktop"
         if entry.exists() and (entry.is_symlink() or MENU_MARK not in entry.read_text(encoding="utf-8", errors="replace")):
-            return MENU.write_text(str(HERE), encoding="utf-8")
+            return MENU.write_text(made_for, encoding="utf-8")
         entry.parent.mkdir(parents=True, exist_ok=True)
         # an Exec argument: quoted, with " ` $ and backslash escaped, then each backslash doubled again
         # (the spec's two rules), and % doubled
@@ -698,7 +700,7 @@ def add_to_menu():
                          f"GenericName=Family tree charts\nComment=Charts of your family, from Gramps or a GEDCOM file\n"
                          f"Exec={desk(python)} {desk(script)}\nIcon={HERE / 'myfamilytree.svg'}\nTerminal=false\n"
                          f"Categories=Office;\n", encoding="utf-8")
-    MENU.write_text(str(HERE), encoding="utf-8")
+    MENU.write_text(made_for, encoding="utf-8")
 
 
 if __name__ == "__main__":

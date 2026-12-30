@@ -77,33 +77,40 @@ and how they were found.
 
 1. **Download it:** on this page, press the green **Code** button, then **Download ZIP**
    (or [download the ZIP here](https://github.com/paulagolder/MyFamilyTree/archive/refs/heads/main.zip)).
-   Unzip it, and put the folder, `MyFamilyTree-main`, wherever you like.
-2. **Open a terminal in that folder:**
-   - **Windows:** open the folder in File Explorer, click the address bar at the top, type `cmd`
-     and press Enter.
-   - **Mac:** open **Terminal** (in Applications ▸ Utilities), type `cd ` (with a space after
-     it), drag the folder onto the Terminal window, and press Enter.
-   - **Linux:** right-click in the folder and choose **Open in Terminal**.
-3. **Start it** by typing this and pressing Enter:
+   Unzip it, and put the folder, `MyFamilyTree-main`, wherever you'd like to keep it.
+2. **Start it the first time:**
+   - **Windows:** double-click **`MyFamilyTree.pyw`** in the folder.
+   - **Mac:** double-click **`MyFamilyTree.command`**. The Mac may say it can't check who it's
+     from: click **Done**, then in **System Settings ▸ Privacy & Security** press **Open
+     Anyway**, and double-click it again (on older Macs, right-click it and choose **Open**). A
+     Terminal window opens; it can be closed.
+   - **Linux:** right-click in the folder, choose **Open in Terminal**, type `python3 tree.py` and
+     press Enter.
 
-       python3 tree.py
+   It opens in your web browser.
+3. **From then on, start it from your menu of programs:** it puts **MyFamilyTree** there itself
+   the first time (the Start menu on Windows, Applications on a Mac, the applications menu on
+   Linux). Starting it while it's already running just opens the page again.
 
-   (on Windows, `py tree.py`). It says where it is.
-4. **Open http://localhost:9505** in your web browser. Keep the terminal open while you use it;
-   closing it, or pressing Ctrl+C in it, stops it.
+To stop it, choose **Info ▸ Stop MyFamilyTree-Browser** on the page; otherwise it keeps running
+quietly, ready, until you log off or turn the computer off.
 
 Your saved charts and pictures are kept in `Documents/MyFamilyTree`, made the first time it
 starts, with a `GEDCOM` folder inside it for GEDCOM files. **Info ▸ About** on the page shows
 which folders it reads.
 
-If you know git, `git clone https://github.com/paulagolder/MyFamilyTree.git` does step 1, and
-`git pull` brings it up to date later.
+To update it, download it again and put the new folder in place of the old one, under the same
+name: the menu entry carries on as before. (If you put it somewhere else, start it once from the
+new folder as in step 2, and the menu entry moves to it.) If you know git,
+`git clone https://github.com/paulagolder/MyFamilyTree.git` does step 1, and `git pull` brings it
+up to date later. `python3 tree.py` in a terminal (`py tree.py` on Windows) starts it too, and
+shows what it's doing; `--no-browser` starts it without opening the page.
 
 To try it without a tree of your own, copy [`docs/royal-cousins.ged`](docs/royal-cousins.ged)
 into `Documents/MyFamilyTree/GEDCOM` and choose it as the family tree.
 
 [`geekom/`](geekom/README.md) is how it's set up on the computer it was written on, to start
-by itself and open from the menu (Linux, with Caddy and systemd), if that's a help.
+by itself when the computer starts (Linux, with Caddy and systemd), if that's a help.
 
 ## Using it
 
@@ -209,10 +216,11 @@ reloaded, even with Gramps still open.
 
 | What | Where |
 |---|---|
-| `tree.py` | reads Gramps's trees and GEDCOM files (only ever reading), keeps the saved charts and pictures, and serves the page, on port 9505; its `VERSION` is what About shows |
+| `tree.py` | reads Gramps's trees and GEDCOM files (only ever reading), keeps the saved charts and pictures, and serves the page, on port 9505, opening it in the browser; the first time, puts itself in the menu of programs (`add_to_menu()`); its `VERSION` is what About shows |
+| `MyFamilyTree.pyw`, `MyFamilyTree.command` | start `tree.py` with a double-click, on Windows and on a Mac |
 | `help.txt` | the Help: `# ` a heading, `- ` an item in a list |
 | `index.html`, `tree.css`, `tree.js` | the page: choosing, and drawing the chart (SVG); `tree.css` has its colours, light and dark |
-| `myfamilytree.svg` | its icon |
+| `myfamilytree.svg`, `.ico`, `.icns` | its icon, and the same for Windows and the Mac |
 | `docs/` | the README's picture, and `royal-cousins.ged`, the example it's drawn from |
 | `geekom/` | how it's set up on Paul's Geekom: Caddy, a systemd user service and a menu launcher |
 | `tests/stress.mjs`, `tests/stress.js` | the stress test (below) |
